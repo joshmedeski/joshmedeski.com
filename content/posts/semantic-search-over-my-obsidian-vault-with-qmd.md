@@ -1,8 +1,8 @@
 ---
 title: Semantic Search Over My Obsidian Vault with qmd
-description: How I index 4,700 Obsidian notes on a Mac mini with qmd, keep the index fresh with launchd, and serve it as an MCP server my agents reach over Tailscale.
+description: How I index 5,000+ Obsidian notes on a Mac mini with qmd, keep the index fresh with launchd, and serve it as an MCP server my agents reach over Tailscale.
 pubDate: 2026-12-01T12:00:00.000Z
-heroImage: ../attachments/posts/semantic-search-over-my-obsidian-vault-with-qmd/semantic-search-over-my-obsidian-vault-with-qmd.jpeg
+heroImage: ../attachments/posts/semantic-search-over-my-obsidian-vault-with-qmd/semantic-search-over-my-obsidian-vault-with-qmd.webp
 areas:
   - obsidian
   - ai
@@ -10,9 +10,11 @@ areas:
 
 I ask my agents about my own notes all the time. What did I decide about that plugin? Where did I write down that launchd gotcha? The answer is almost always somewhere in my Obsidian vault, but it rarely uses the words I search with.
 
-Grep can't help with that. When my words don't match the note's words, a keyword search comes back empty, and an empty result looks exactly like "there's no note about this."
+Sometimes I know exactly what I'm looking for: a title, a command, a phrase I remember typing. Grep is great at that. Other times I only remember what the note was about, and grep comes back empty. An empty result looks exactly like "there's no note about this."
 
-So I gave my agents real semantic search over the whole vault with [qmd](https://github.com/tobi/qmd). It runs on a Mac mini that stays on: one index of about 4,700 notes, a reindex every 15 minutes, and an MCP server the rest of my agents reach over Tailscale. Everything stays on that Mac. No note leaves it to get embedded.
+Think of my vault as a detective's corkboard and [qmd](https://github.com/tobi/qmd) as the detective. It notices the exact words on every card, but it also gets what each card is about, so notes that mean the same thing turn up together even when they're worded differently. That second skill is semantic search. `qmd query` uses both and weighs what it finds, so the best note rises to the top whether or not it uses my words.
+
+So I set it up for my agents over the whole vault. It runs on a Mac mini that stays on: one index of 5,000+ notes, a reindex every 15 minutes, and an MCP server the rest of my agents reach over Tailscale. Everything stays on that Mac. No note leaves it to get embedded.
 
 <!-- TODO: Screenshot of an agent answering a vault question, showing the qmd `query` and `get` tool calls. -->
 
@@ -43,7 +45,7 @@ qmd status
 In `~/.config/qmd/index.yml` I only index markdown:
 
 ```yaml
-pattern: "**/*.md"
+pattern: '**/*.md'
 ```
 
 My `ignore` list excludes a couple of private folders. `ignore` keeps a file out of the index and also blocks `qmd get` from returning it, so an agent can't pull those notes through search at all. If you have notes you never want an agent to see, put them in `ignore` before you build the index.
@@ -56,20 +58,20 @@ I label each top-level folder, under `context:` in `~/.config/qmd/index.yml`, so
 
 ```yaml
 context:
-  "/Days": "Daily notes and journaling, named YYYY-MM-DD.md."
-  "/Goals": "Measurable personal objectives with timelines."
-  "/Events": "Dated meetings, appointments, trips, shows, and other events."
-  "/Projects": "Project notes organized by commitment status."
-  "/Projects/Active": "Projects currently committed to and actively being worked on."
-  "/Projects/Waiting For": "Delegated or dependent projects waiting on others or external input."
-  "/Projects/Someday Maybe": "Potential future projects not currently committed to."
-  "/Areas": "Ongoing life domains and responsibilities."
-  "/Resources": "Reference materials, tools, templates, and skills."
-  "/Relationships": "People and organization profiles."
-  "/Inbox": "Unsorted captures awaiting processing."
-  "/Archives": "Completed projects and historical documents."
-  "/Assets": "Supporting files and plain-text source material."
-  "/Brain": "Persistent personal knowledge and synthesized notes."
+  '/Days': 'Daily notes and journaling, named YYYY-MM-DD.md.'
+  '/Goals': 'Measurable personal objectives with timelines.'
+  '/Events': 'Dated meetings, appointments, trips, shows, and other events.'
+  '/Projects': 'Project notes organized by commitment status.'
+  '/Projects/Active': 'Projects currently committed to and actively being worked on.'
+  '/Projects/Waiting For': 'Delegated or dependent projects waiting on others or external input.'
+  '/Projects/Someday Maybe': 'Potential future projects not currently committed to.'
+  '/Areas': 'Ongoing life domains and responsibilities.'
+  '/Resources': 'Reference materials, tools, templates, and skills.'
+  '/Relationships': 'People and organization profiles.'
+  '/Inbox': 'Unsorted captures awaiting processing.'
+  '/Archives': 'Completed projects and historical documents.'
+  '/Assets': 'Supporting files and plain-text source material.'
+  '/Brain': 'Persistent personal knowledge and synthesized notes.'
 ```
 
 Nested folders such as `/Projects/Active` get their own label on top of the parent's.
@@ -223,7 +225,7 @@ I tell my agents to search with `query` before creating a new note, and to read 
 
 ## Wrapping up
 
-qmd gave my agents a way to find ideas in my vault, not only files. It runs on the Mac mini, a launchd job keeps the index within about 15 minutes of my latest edit, and Tailscale Serve lets every agent I use reach that one server.
+qmd reads my notes for their words and their meaning, then weighs both, so my agents get the exact matches and the bigger picture. It runs on the Mac mini, a launchd job keeps the index within about 15 minutes of my latest edit, and Tailscale Serve lets every agent I use reach that one server.
 
 If you keep your notes in markdown, try `qmd query` on your own vault this week. Start with the CLI, and add the MCP server once you want other agents to search it too.
 
