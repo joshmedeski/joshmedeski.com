@@ -14,7 +14,7 @@ Over the years, I moved into front-end development full-time. I built a partners
 
 Now, I am a full-stack developer specializing in JavaScript, including the Angular, React, and Express frameworks. I also continue to write and discuss productivity and personal development online.
 
-I run [Medeski Solutions](https://medeskisolutions.com/), a Houston software consultancy helping small teams with custom software, AI workflow automation, and hands-on AI training.
+I run [Medeski Solutions](https://medeskisolutions.com/?utm_source=joshmedeski.com&utm_medium=referral&utm_campaign=work-with-me&utm_content=about-bio&utm_term=%2Fabout), a Houston software consultancy helping small teams with custom software, AI workflow automation, and hands-on AI training.
 
 ![ENFJ](../../content/attachments/site/enfj.svg)
 

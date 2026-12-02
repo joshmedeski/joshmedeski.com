@@ -15,6 +15,14 @@ import {
   resolveThemeAreas,
 } from '~/utils/areas'
 
+const workWithMeUrl = `https://medeskisolutions.com/?${new URLSearchParams({
+  utm_source: 'joshmedeski.com',
+  utm_medium: 'referral',
+  utm_campaign: 'work-with-me',
+  utm_content: 'footer',
+  utm_term: Astro.url.pathname,
+})}`
+
 const areas = await getCollection('areas')
 const areaChips = topLevelAreas(areas).flatMap((top) =>
   [top, ...subAreasOf(top, areas)].map((area) => {
@@ -55,10 +63,10 @@ const { hideCta } = Astro.props
           </p>
           <p class="text-base">
             <a
-              href="https://medeskisolutions.com/"
+              href={workWithMeUrl}
               class="text-neutral-300 transition-colors hover:text-white"
               target="_blank"
-              rel="noopener noreferrer"
+              rel="noopener"
             >
               Work with me
             </a>
