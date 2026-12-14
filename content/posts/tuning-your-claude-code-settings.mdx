@@ -1,7 +1,7 @@
 ---
 title: Tuning Your Claude Code Settings
 pubDate: 2026-07-20T12:00:00.000Z
-updatedDate: '2026-11-17'
+updatedDate: '2026-12-14'
 description: >-
   A short guide to the Claude Code settings I've changed, why I changed them,
   and the community tips I evaluated but skipped.
@@ -122,8 +122,6 @@ My permissions are curated, not blanket. `defaultMode: auto` lets the classifier
       "Bash(git tag:*)",
       "Bash(git blame:*)",
       "Bash(git worktree:*)",
-      "Bash(npm *)",
-      "Bash(pnpm *)",
       "Bash(ls *)",
       "Bash(which *)",
       "Bash(mkdir *)",
@@ -158,9 +156,9 @@ This is a different token angle from everything above. The privacy settings trim
   "disableArtifact": true,
   "disableWorkflows": true,
   "disableBundledSkills": true,
+  "disableClaudeAiConnectors": true,
   "env": {
-    "CLAUDE_CODE_DISABLE_CRON": "1",
-    "CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES": "1"
+    "CLAUDE_CODE_DISABLE_CRON": "1"
   }
 }
 ```
@@ -170,8 +168,8 @@ What each one turns off:
 - `disableArtifact` — the Artifact tool. No use for it in a terminal workflow.
 - `disableWorkflows` — the dynamic Workflow orchestration tool. Big footprint, never used it.
 - `disableBundledSkills` — nukes **all** first-party bundled skills (`/init`, `/run`, `/simplify`, `/keybindings-help`, etc.), not just the one I was after. My plugin skills and custom vault skills are unaffected. I chose the full cut for the token savings.
+- `disableClaudeAiConnectors` — the claude.ai connectors (Gmail, Slack, and the rest), which otherwise get fetched and connected at startup and add their tool definitions to the prompt.
 - `CLAUDE_CODE_DISABLE_CRON: "1"` — cron / scheduled tasks. This one is env-var only; there's no `settings.json` key for it.
-- `CLAUDE_CODE_DISABLE_AGENT_PROGRESS_SUMMARIES: "1"` — the progress summaries Claude Code writes while subagents run, and the extra model calls that write them.
 
 **What I kept on purpose:** `AskUserQuestion` (I like being asked to choose), and remote control — it exists as `disableRemoteControl`, but leaving it off is what drives my phone push notifications during sessions.
 
@@ -323,7 +321,6 @@ macOS caveat: the Option/Alt bindings need Option-as-Meta enabled (iTerm: Profil
 - **`defaultMode: plan`** (the plan-then-auto-accept loop) — deliberately staying on `auto`; it's a workflow philosophy change, not a clear win for me.
 - **`spinnerTipsEnabled: false`** — I like my custom spinner verbs too much.
 - **`/sandbox` mode** — file + network isolation that reduces prompts; worth revisiting.
-- **`disableClaudeAiConnectors`** — kills the Gmail/QuickBooks/MongoDB/Slack connector definitions in one shot, likely the single biggest remaining token chunk. Worth measuring with a proxy before pulling.
 
 ## Wrapping up
 
