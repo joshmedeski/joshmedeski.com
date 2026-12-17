@@ -6,10 +6,18 @@
    Otherwise satteri-callouts' `.dark` scoped rules don't apply and
    callouts fade into the black background. */
 .callout {
+  padding: 24px;
+  border-radius: 6.3px;
   mix-blend-mode: lighten !important;
   background-color: rgb(
     from var(--rc-color-dark, var(--rc-color-default)) r g b / 0.1
   ) !important;
+}
+.callout-content > :first-child {
+  margin-top: 12px;
+}
+.callout-content > :last-child {
+  margin-bottom: 0;
 }
 .callout-title,
 .callout-title-icon {
