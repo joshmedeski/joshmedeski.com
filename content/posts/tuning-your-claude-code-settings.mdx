@@ -1,7 +1,7 @@
 ---
 title: Tuning Your Claude Code Settings
 pubDate: 2026-07-20T12:00:00.000Z
-updatedDate: '2026-12-14'
+updatedDate: '2026-12-21'
 description: >-
   A short guide to the Claude Code settings I've changed, why I changed them,
   and the community tips I evaluated but skipped.
@@ -74,15 +74,15 @@ I leave `cleanupPeriodDays` at its default of 30 days. Claude Code deletes older
 
 ## Update channel
 
-I pin updates to the stable channel. On client work I'd rather the tool not shift under me mid-session, so I trade a few days of lag for a build I can trust.
+I'm on the `latest` channel, which pulls new features (and the occasional rough edge) as soon as they ship.
 
 ```json
 {
-  "autoUpdatesChannel": "stable"
+  "autoUpdatesChannel": "latest"
 }
 ```
 
-The other value is `latest`, which pulls new features (and the occasional rough edge) sooner. If you like being on the bleeding edge, flip it.
+The other value is `stable`, which is typically about a week behind and skips versions with major regressions. If you'd rather trade a few days of lag for a steadier build, flip it.
 
 Switching from `latest` to `stable` has a catch: Claude Code downgrades to the stable version, even when that's older than the one you're running. To avoid that, also set `minimumVersion` to your current version (`claude --version`). Claude Code then stays put until stable catches up.
 
@@ -141,9 +141,9 @@ My permissions are curated, not blanket. `defaultMode: auto` lets the classifier
 }
 ```
 
-The valid values for `defaultMode` are `default`, `acceptEdits`, `plan`, and `auto`. I'm on `auto`.
+The valid values for `defaultMode` are `default` (also accepted as `manual`), `acceptEdits`, `plan`, `auto`, `dontAsk`, and `bypassPermissions`. I'm on `auto`.
 
-The key idea in the allow list is that I enumerate safe git verbs rather than granting `Bash(git *)` wholesale. Everyday work like status, diff, commit, branch, and checkout stays prompt-free. But destructive verbs I didn't list (`reset --hard`, `rebase`, `clean`) fall through to the classifier and ask first. That's the tradeoff: a little friction on the dangerous stuff, none on the daily stuff.
+The key idea in the allow list is that I enumerate safe git verbs rather than granting `Bash(git *)` wholesale. Everyday work like status, diff, commit, branch, and checkout stays prompt-free. But destructive verbs I didn't list (`reset --hard`, `rebase`, `clean`) fall through to the classifier, which decides whether they run. That's the tradeoff: a safety check on the dangerous stuff, none on the daily stuff. If you want a guaranteed prompt, add those verbs to `permissions.ask`.
 
 The deny list layers several `.env` denials instead of trusting one. That's deliberate; see the [Gotchas](#gotchas) below.
 
@@ -153,7 +153,7 @@ This is a different token angle from everything above. The privacy settings trim
 
 ```json
 {
-  "disableArtifact": true,
+  "enableArtifact": false,
   "disableWorkflows": true,
   "disableBundledSkills": true,
   "disableClaudeAiConnectors": true,
@@ -165,15 +165,15 @@ This is a different token angle from everything above. The privacy settings trim
 
 What each one turns off:
 
-- `disableArtifact` — the Artifact tool. No use for it in a terminal workflow.
+- `enableArtifact: false` — the Artifact tool. No use for it in a terminal workflow. This replaces the older `disableArtifact: true`, which is deprecated.
 - `disableWorkflows` — the dynamic Workflow orchestration tool. Big footprint, never used it.
-- `disableBundledSkills` — nukes **all** first-party bundled skills (`/init`, `/run`, `/simplify`, `/keybindings-help`, etc.), not just the one I was after. My plugin skills and custom vault skills are unaffected. I chose the full cut for the token savings.
+- `disableBundledSkills` — nukes **all** first-party bundled skills (`/code-review`, `/batch`, `/debug`, etc.), not just the one I was after. My plugin skills and custom vault skills are unaffected. I chose the full cut for the token savings. One catch: it also turns off `/doctor prompt-audit`, which checks your `CLAUDE.md` files for outdated instructions.
 - `disableClaudeAiConnectors` — the claude.ai connectors (Gmail, Slack, and the rest), which otherwise get fetched and connected at startup and add their tool definitions to the prompt.
 - `CLAUDE_CODE_DISABLE_CRON: "1"` — cron / scheduled tasks. This one is env-var only; there's no `settings.json` key for it.
 
 **What I kept on purpose:** `AskUserQuestion` (I like being asked to choose), and remote control — it exists as `disableRemoteControl`, but leaving it off is what drives my phone push notifications during sessions.
 
-**What I couldn't disable:** plan mode. There's no key for it; `EnterPlanMode` / `ExitPlanMode` are hardwired, and the disable is a [known open request](https://github.com/anthropics/claude-code/issues/30042).
+**What I couldn't disable:** plan mode. There's no key for it; `EnterPlanMode` / `ExitPlanMode` are hardwired. Someone [asked for a way to opt out](https://github.com/anthropics/claude-code/issues/30042), but the issue was closed as a duplicate.
 
 ### Does it actually help?
 
@@ -186,7 +186,7 @@ I measured it instead of taking anyone's word. I pointed `ANTHROPIC_BASE_URL` at
 
 That's a ~27% smaller baseline, ~5,391 tokens saved per request. The entire delta was `disableWorkflows` removing the `Workflow` tool.
 
-One caveat: this measured **print mode** (`claude -p`), which uses a deferred-tool architecture, so `disableArtifact`, `disableBundledSkills`, and cron showed zero effect in this test. Those get injected at runtime in interactive sessions, so their real savings land there and weren't captured here.
+One caveat: this measured **print mode** (`claude -p`), which uses a deferred-tool architecture, so turning off artifacts, bundled skills, and cron showed zero effect in this test. Those get injected at runtime in interactive sessions, so their real savings land there and weren't captured here.
 
 ## Token limits
 
@@ -196,8 +196,7 @@ The trimming above shrinks what goes _out_ on every request. These cap what come
 {
   "env": {
     "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "16000",
-    "MAX_THINKING_TOKENS": "8000",
-    "MAX_MCP_OUTPUT_TOKENS": "25000",
+    "MAX_MCP_OUTPUT_TOKENS": "10000",
     "CLAUDE_CODE_SUBAGENT_EFFORT": "low"
   }
 }
@@ -206,11 +205,10 @@ The trimming above shrinks what goes _out_ on every request. These cap what come
 What each one caps:
 
 - `CLAUDE_CODE_MAX_OUTPUT_TOKENS` — the ceiling on a single response. Keeps replies from running away.
-- `MAX_THINKING_TOKENS` — the extended-thinking budget. `8000` is plenty for the reasoning I want without paying for a marathon.
-- `MAX_MCP_OUTPUT_TOKENS` — how much an MCP tool call can dump back into context. MCP responses are the worst offenders for silently eating the window, so this one earns its keep.
+- `MAX_MCP_OUTPUT_TOKENS` — how much an MCP tool call can dump back into context. MCP responses are the worst offenders for silently eating the window, so I set it well below the default of `25000`.
 - `CLAUDE_CODE_SUBAGENT_EFFORT` — the effort level for subagents that don't set their own. At `low`, they stop inheriting the main session's effort, so a quick search or lookup doesn't think as hard as the work I'm doing myself.
 
-Same rule as before: these are strings (`"16000"`), since they're environment variables. And as noted in the [Gotchas](#gotchas), Fable 5 ignores `MAX_THINKING_TOKENS` entirely, since it always reasons adaptively.
+Same rule as before: these are strings (`"16000"`), since they're environment variables.
 
 ## Attribution
 
@@ -300,7 +298,7 @@ Others worth knowing:
 
 | Key           | What it does                                  | Why I care                                      |
 | ------------- | --------------------------------------------- | ----------------------------------------------- |
-| **Shift-Tab** | Cycle permission modes                        | Switch to plan mode without leaving the prompt  |
+| **Shift-Tab** | Cycle permission modes                        | Switch modes without leaving the prompt         |
 | **Esc Esc**   | Open the rewind menu                          | Restore conversation/code to an earlier point   |
 | **Ctrl-R**    | Reverse-search prompt history                 | Fuzzy find a prompt I've run before             |
 | **Ctrl-O**    | Toggle the transcript viewer                  | Full tool trace, timestamps, expanded MCP calls |
@@ -308,13 +306,15 @@ Others worth knowing:
 | **Ctrl-T**    | Toggle Claude's task checklist                | Glance at the current plan                      |
 | **/btw**      | Ask a side question without polluting history | Quick "what's this?" while Claude works         |
 
+If Shift-Tab skips plan mode, your session opens plans in a sidebar instead. To get plan mode back in the cycle, run `/plugin`, open the Built-in tab, and disable `cc-plugin-plan`.
+
 macOS caveat: the Option/Alt bindings need Option-as-Meta enabled (iTerm: Profiles → Keys → Left/Right Option = "Esc+"). Ctrl-C and Ctrl-D are hardcoded and can't be rebound.
 
 ## Gotchas
 
 - **`deny` rules aren't a hard secrets boundary.** There are reports of Claude reading `.env` despite a deny rule, which is why I layer multiple `.env` denials rather than trusting one. Don't treat deny as a security guarantee.
-- **Narrowing git means `reset --hard` / `rebase` / `clean` now prompt.** Everyday commits stay prompt-free; the destructive verbs intentionally ask first.
-- **Fable 5 ignores all thinking toggles.** `MAX_THINKING_TOKENS=0`, the session toggle, and `alwaysThinkingEnabled` have no effect on it, since it always reasons adaptively.
+- **Narrowing git doesn't guarantee a prompt for `reset --hard` / `rebase` / `clean`.** Everyday commits stay prompt-free, but in `auto` mode the classifier decides on the destructive verbs.
+- **Newer models ignore the thinking toggles.** `MAX_THINKING_TOKENS`, the session toggle, and `alwaysThinkingEnabled` have no effect on Opus 5.5 and later, Sonnet 5.5 and later, Haiku 5.5, or the Fable models. Use `/effort` to control how much they think.
 
 ## Settings I evaluated but skipped
 
