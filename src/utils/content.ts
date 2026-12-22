@@ -5,6 +5,7 @@ export const APPEARANCE_FORMATS = {
   article: { label: 'Article', icon: '📰' },
   interview: { label: 'Interview', icon: '💬' },
   video: { label: 'Video', icon: '📺' },
+  conference: { label: 'Conference', icon: '🎤' },
 } as const
 
 export type AppearanceFormat = keyof typeof APPEARANCE_FORMATS

@@ -1,0 +1,290 @@
+---
+import { getCollection } from 'astro:content'
+import AppearanceCard from '../components/appearance/AppearanceCard.astro'
+import Layout from '../components/Layout.astro'
+import PageTitle from '../components/PageTitle.astro'
+import Wrapper from '../components/Wrapper.astro'
+
+const bio =
+  "Josh Medeski is a product engineer at Nutiliti with over a decade of experience in web design and full-stack development. He's the creator of sesh, a popular open source terminal session manager. As a writer and speaker, he publishes blog posts and videos about developer workflows and AI, and runs an online community for developers. At home in Houston, he's probably 3D printing something, flipping a record, or explaining to his dogs why he needs another mechanical keyboard."
+
+const talks = (
+  await getCollection('appearances', ({ data }) => data.format === 'conference')
+).sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
+
+const openTo = [
+  {
+    icon: '⚡',
+    iconBackground: 'from-emerald-500 to-green-600',
+    title: 'Short talks',
+    description: 'Lightning talks and quick sessions built around one idea.',
+  },
+  {
+    icon: '🎤',
+    iconBackground: 'from-amber-500 to-orange-600',
+    title: 'Long talks',
+    description: 'Full-length sessions with room for demos and questions.',
+  },
+  {
+    icon: '🛠️',
+    iconBackground: 'from-blue-500 to-indigo-600',
+    title: 'Workshops',
+    description: 'Hands-on teaching where everyone builds along with me.',
+  },
+  {
+    icon: '🎩',
+    iconBackground: 'from-pink-500 to-rose-600',
+    title: 'MC / hosting',
+    description: 'Introducing speakers and keeping your event moving.',
+  },
+]
+
+const headshots = [
+  {
+    name: 'Large',
+    size: 800,
+    shape: 'rounded-xl',
+    href: '/headshots/josh-medeski-large.jpeg',
+  },
+  {
+    name: 'Small',
+    size: 200,
+    shape: 'rounded-full',
+    href: '/headshots/josh-medeski-small.jpeg',
+  },
+]
+
+const inputClass =
+  'w-full rounded-lg border border-neutral-700 bg-black px-4 py-3 text-white focus:border-neutral-400 focus:outline-none'
+
+const buttonClass =
+  'inline-block cursor-pointer rounded-full bg-neutral-800 px-4 py-1.5 text-sm font-medium text-neutral-200 transition-colors hover:bg-neutral-700'
+---
+
+<Layout
+  title="Speaking"
+  description="Josh Medeski's speaker bio, headshots, and the kinds of talks, workshops, and events he's open to."
+>
+  <Wrapper>
+    <main class="mx-auto mb-32 max-w-4xl" data-pagefind-body>
+      <PageTitle>Speaking</PageTitle>
+      <p
+        class="mx-auto mb-16 max-w-2xl text-center text-xl leading-relaxed text-balance text-neutral-300"
+      >
+        I'm a public speaker, and I'd love to speak at your event. I talk about
+        developer workflows, AI, and the tools I build and use every day.
+      </p>
+
+      <div class="space-y-16">
+        <section>
+          <h2 class="mb-6 text-2xl font-bold">Open to</h2>
+          <ul class="grid gap-4 sm:grid-cols-2">
+            {
+              openTo.map(({ icon, iconBackground, title, description }) => (
+                <li class="flex items-center gap-5 rounded-xl bg-neutral-900 p-6">
+                  <span
+                    aria-hidden="true"
+                    class:list={[
+                      'flex size-16 shrink-0 items-center justify-center rounded-2xl bg-linear-to-br text-4xl',
+                      iconBackground,
+                    ]}
+                  >
+                    {icon}
+                  </span>
+                  <div>
+                    <h3 class="mb-1 text-lg font-bold">{title}</h3>
+                    <p class="text-balance text-neutral-400">{description}</p>
+                  </div>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section>
+          <h2 class="mb-6 text-2xl font-bold">Past Appearances</h2>
+          <div class="grid gap-4 sm:grid-cols-2">
+            {talks.map((talk) => <AppearanceCard appearance={talk} />)}
+          </div>
+        </section>
+
+        <section>
+          <div class="mb-6 flex items-center justify-between gap-4">
+            <h2 class="text-2xl font-bold">Short bio</h2>
+            <button
+              type="button"
+              class={buttonClass}
+              data-copy-target="speaker-bio"
+              aria-live="polite">Copy bio</button
+            >
+          </div>
+          <p
+            id="speaker-bio"
+            class="rounded-xl bg-neutral-900 p-6 text-lg leading-relaxed text-neutral-200"
+          >
+            {bio}
+          </p>
+        </section>
+
+        <section>
+          <h2 class="mb-6 text-2xl font-bold">Headshots</h2>
+          <ul class="flex flex-col gap-x-8 gap-y-12 sm:flex-row sm:items-end">
+            {
+              headshots.map(({ name, size, shape, href }) => (
+                <li class="flex min-w-0 flex-col items-start gap-3 last:shrink-0">
+                  <a href={href} target="_blank" rel="noopener">
+                    <img
+                      src={href}
+                      alt={`Josh Medeski headshot, ${name.toLowerCase()}`}
+                      width={size}
+                      height={size}
+                      loading="lazy"
+                      class={shape}
+                    />
+                  </a>
+                  <p>
+                    <span class="font-bold">{name}</span>{' '}
+                    <span class="text-neutral-400">
+                      {size} × {size}
+                    </span>
+                  </p>
+                  <a
+                    href={href}
+                    download
+                    class={buttonClass}
+                    aria-label={`Download ${name.toLowerCase()} headshot`}
+                  >
+                    Download
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </section>
+
+        <section id="contact" class="rounded-xl bg-neutral-900 p-6 sm:p-10">
+          <h2 class="mb-6 text-3xl font-bold">Want me at your event?</h2>
+          <form
+            name="speaking"
+            method="POST"
+            data-netlify="true"
+            data-netlify-honeypot="company-fax"
+            data-astro-reload
+            data-speaking-form
+            class="space-y-6"
+          >
+            <input type="hidden" name="form-name" value="speaking" />
+            <p hidden>
+              <label>
+                Leave this empty
+                <input name="company-fax" tabindex="-1" autocomplete="off" />
+              </label>
+            </p>
+            <div class="grid gap-6 sm:grid-cols-2">
+              <div>
+                <label for="speaking-name" class="mb-2 block font-bold">
+                  Name
+                </label>
+                <input
+                  id="speaking-name"
+                  name="name"
+                  type="text"
+                  autocomplete="name"
+                  required
+                  class={inputClass}
+                />
+              </div>
+              <div>
+                <label for="speaking-email" class="mb-2 block font-bold">
+                  Email
+                </label>
+                <input
+                  id="speaking-email"
+                  name="email"
+                  type="email"
+                  autocomplete="email"
+                  required
+                  class={inputClass}
+                />
+              </div>
+            </div>
+            <div>
+              <label for="speaking-comment" class="mb-1 block font-bold">
+                Comment
+              </label>
+              <p id="speaking-comment-help" class="mb-2 text-neutral-400">
+                Share the event details and your interest in my involvement with
+                your event.
+              </p>
+              <textarea
+                id="speaking-comment"
+                name="comment"
+                rows="6"
+                required
+                aria-describedby="speaking-comment-help"
+                class={inputClass}></textarea>
+            </div>
+            <button
+              type="submit"
+              class="cursor-pointer rounded-full bg-white px-6 py-3 font-bold text-black transition-colors hover:bg-neutral-300 disabled:cursor-wait disabled:opacity-60"
+            >
+              Send
+            </button>
+          </form>
+          <p
+            data-speaking-status
+            role="status"
+            class="mt-4 text-lg empty:hidden"
+          >
+          </p>
+        </section>
+      </div>
+    </main>
+  </Wrapper>
+</Layout>
+
+<script>
+  document.addEventListener('click', async (event) => {
+    if (!(event.target instanceof Element)) return
+    const button = event.target.closest<HTMLButtonElement>('[data-copy-target]')
+    const target = document.getElementById(button?.dataset.copyTarget ?? '')
+    if (!button || !target) return
+
+    try {
+      await navigator.clipboard.writeText(target.textContent?.trim() ?? '')
+      button.textContent = 'Copied!'
+    } catch {
+      getSelection()?.selectAllChildren(target)
+      button.textContent = 'Selected, now copy'
+    }
+    setTimeout(() => (button.textContent = 'Copy bio'), 2000)
+  })
+
+  document.addEventListener('submit', async (event) => {
+    const form = event.target
+    if (!(form instanceof HTMLFormElement)) return
+    if (!form.matches('[data-speaking-form]')) return
+    event.preventDefault()
+
+    const status = document.querySelector('[data-speaking-status]')
+    const submit = form.querySelector<HTMLButtonElement>('[type="submit"]')
+    if (!status || !submit) return
+
+    const body = new URLSearchParams()
+    new FormData(form).forEach((value, key) => body.append(key, String(value)))
+
+    status.textContent = ''
+    submit.disabled = true
+    try {
+      const response = await fetch('/', { method: 'POST', body })
+      if (!response.ok) throw new Error(response.statusText)
+      form.hidden = true
+      status.textContent = "Thanks for reaching out! I'll get back to you soon."
+    } catch {
+      status.textContent =
+        "Your message didn't send. Please try again in a moment."
+    } finally {
+      submit.disabled = false
+    }
+  })
+</script>
