@@ -1,10 +1,16 @@
 ---
+import { getCollection } from 'astro:content'
+import AppearanceCard from '../components/appearance/AppearanceCard.astro'
 import Layout from '../components/Layout.astro'
 import PageTitle from '../components/PageTitle.astro'
 import Wrapper from '../components/Wrapper.astro'
 
 const bio =
   "Josh Medeski is a product engineer at Nutiliti with over a decade of experience in web design and full-stack development. He's the creator of sesh, a popular open source terminal session manager. As a writer and speaker, he publishes blog posts and videos about developer workflows and AI, and runs an online community for developers. At home in Houston, he's probably 3D printing something, flipping a record, or explaining to his dogs why he needs another mechanical keyboard."
+
+const talks = (
+  await getCollection('appearances', ({ data }) => data.format === 'conference')
+).sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
 
 const openTo = [
   {
@@ -93,6 +99,13 @@ const buttonClass =
               ))
             }
           </ul>
+        </section>
+
+        <section>
+          <h2 class="mb-6 text-2xl font-bold">Past Appearances</h2>
+          <div class="grid gap-4 sm:grid-cols-2">
+            {talks.map((talk) => <AppearanceCard appearance={talk} />)}
+          </div>
         </section>
 
         <section>
