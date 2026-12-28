@@ -1,0 +1,132 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import {
+  docEditUrl,
+  docHref,
+  docNeighbors,
+  splitDocId,
+} from '~/utils/projectDocs'
+import Layout from '../Layout.astro'
+import Wrapper from '../Wrapper.astro'
+import { GitHubIcon } from '../icons/index.astro'
+import ProjectDocNav from './ProjectDocNav.astro'
+
+interface Props {
+  project: CollectionEntry<'projects'>
+  doc: CollectionEntry<'projectDocs'>
+  docs: CollectionEntry<'projectDocs'>[]
+}
+
+const { project, doc, docs } = Astro.props
+const { previous, next } = docNeighbors(doc, docs)
+const editUrl =
+  project.data.docs &&
+  docEditUrl(project.data.repo, project.data.docs, splitDocId(doc.id).page)
+const neighborClass =
+  'group rounded-2xl bg-neutral-900 p-4 ring-1 ring-white/10 transition hover:ring-white/30'
+---
+
+<Layout
+  title={`${doc.data.title} - ${project.data.title}`}
+  description={doc.data.description}
+  image={project.data.heroImage}
+>
+  <Wrapper>
+    <div
+      class="mx-auto grid max-w-6xl gap-8 pb-24 pt-6 lg:grid-cols-[14rem_minmax(0,1fr)] lg:gap-16 lg:pt-12"
+    >
+      <aside data-pagefind-ignore>
+        <details
+          class="rounded-2xl bg-neutral-900 p-4 ring-1 ring-white/10 lg:hidden"
+        >
+          <summary class="cursor-pointer font-bold">
+            {project.data.title} docs
+          </summary>
+          <nav class="mt-3" aria-label={`${project.data.title} docs`}>
+            <ProjectDocNav docs={docs} current={doc.id} />
+          </nav>
+        </details>
+        <nav
+          class="sticky top-8 hidden max-h-[calc(100vh-4rem)] overflow-y-auto lg:block"
+          aria-label={`${project.data.title} docs`}
+        >
+          <a
+            href={`/projects/${project.id}/`}
+            class="mb-3 block text-xl font-bold hover:underline"
+            data-astro-prefetch
+          >
+            {project.data.title}
+          </a>
+          <ProjectDocNav docs={docs} current={doc.id} />
+        </nav>
+      </aside>
+
+      <div class="min-w-0 max-w-3xl">
+        <article data-pagefind-body>
+          <header class="mb-8">
+            <a
+              href={`/projects/${project.id}/`}
+              class="text-neutral-400 hover:text-white hover:underline"
+            >
+              {project.data.title}
+            </a>
+            <h1 class="mt-1 text-balance text-4xl font-extrabold md:text-5xl">
+              {doc.data.title}
+            </h1>
+            <p class="mt-4 text-lg text-neutral-400">{doc.data.description}</p>
+          </header>
+          <div
+            class="prose prose-invert prose-lg max-w-full prose-code:wrap-break-word prose-table:block prose-table:overflow-x-auto [&_td:last-child]:min-w-48"
+          >
+            <slot />
+          </div>
+        </article>
+
+        <footer class="mt-12" data-pagefind-ignore>
+          {
+            editUrl && (
+              <a
+                href={editUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-2 text-neutral-400 transition-colors hover:text-white"
+              >
+                <GitHubIcon class="h-5 w-5" />
+                Edit on GitHub
+              </a>
+            )
+          }
+          <nav
+            class="mt-6 grid gap-4 border-t border-neutral-800 pt-6 sm:grid-cols-2"
+            aria-label="Previous and next pages"
+          >
+            {
+              previous && (
+                <a href={docHref(previous.id)} rel="prev" class={neighborClass}>
+                  <span class="text-sm text-neutral-400">Previous</span>
+                  <span class="block font-bold group-hover:underline">
+                    {previous.data.title}
+                  </span>
+                </a>
+              )
+            }
+            {
+              next && (
+                <a
+                  href={docHref(next.id)}
+                  rel="next"
+                  class={`${neighborClass} sm:col-start-2 sm:text-right`}
+                >
+                  <span class="text-sm text-neutral-400">Next</span>
+                  <span class="block font-bold group-hover:underline">
+                    {next.data.title}
+                  </span>
+                </a>
+              )
+            }
+          </nav>
+        </footer>
+      </div>
+    </div>
+  </Wrapper>
+</Layout>

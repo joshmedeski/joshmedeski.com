@@ -1,6 +1,8 @@
 import { glob } from 'astro/loaders'
 import { defineCollection, reference } from 'astro:content'
 import { z } from 'astro/zod'
+import { projectDocsLoader } from './loaders/projectDocs'
+import { docsSchema } from './utils/projectDocs'
 
 const postsCollection = defineCollection({
   loader: glob({ pattern: '**/[^_]*.{md,mdx}', base: './content/posts' }),
@@ -99,6 +101,7 @@ const projectsCollection = defineCollection({
       description: z.string(),
       order: z.number(),
       repo: z.string(),
+      docs: docsSchema.optional(),
       areas: z.array(reference('areas')).optional(),
       heroImage: image(),
       cta: z
@@ -108,6 +111,15 @@ const projectsCollection = defineCollection({
         })
         .optional(),
     }),
+})
+
+const projectDocsCollection = defineCollection({
+  loader: projectDocsLoader(),
+  schema: z.object({
+    title: z.string(),
+    description: z.string(),
+    order: z.number(),
+  }),
 })
 
 const appearancesCollection = defineCollection({
@@ -136,6 +148,7 @@ export const collections = {
   appearances: appearancesCollection,
   areas: areasCollection,
   posts: postsCollection,
+  projectDocs: projectDocsCollection,
   projects: projectsCollection,
   guides: guidesCollection,
   uses: usesCollection,

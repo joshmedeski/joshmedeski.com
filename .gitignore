@@ -26,6 +26,7 @@ deno.lock
 coverage
 .astro
 .astro-cache
+.project-docs/
 
 
 # remotion renders
