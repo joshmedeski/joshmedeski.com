@@ -10,6 +10,15 @@ describe('markdownPathFor', () => {
     expect(markdownPathFor('/areas/tmux/')).toBe('/areas/tmux.md')
   })
 
+  it('maps project docs to their markdown version', () => {
+    expect(markdownPathFor('/projects/sesh/picker/')).toBe(
+      '/projects/sesh/picker.md',
+    )
+    expect(markdownPathFor('/projects/sesh/picker')).toBe(
+      '/projects/sesh/picker.md',
+    )
+  })
+
   it('maps listing pages to their markdown version', () => {
     expect(markdownPathFor('/posts/')).toBe('/posts.md')
     expect(markdownPathFor('/wallpapers/')).toBe('/wallpapers.md')
@@ -25,6 +34,8 @@ describe('markdownPathFor', () => {
     ).toBeUndefined()
     expect(markdownPathFor('/posts/a/b/')).toBeUndefined()
     expect(markdownPathFor('/posts/sesh.md')).toBeUndefined()
+    expect(markdownPathFor('/projects/sesh/picker.md')).toBeUndefined()
+    expect(markdownPathFor('/projects/sesh/a/b/')).toBeUndefined()
   })
 })
 

@@ -1,0 +1,28 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import { docHref } from '~/utils/projectDocs'
+
+interface Props {
+  docs: CollectionEntry<'projectDocs'>[]
+  current: string
+}
+
+const { docs, current } = Astro.props
+---
+
+<ul class="border-l border-neutral-800">
+  {
+    docs.map(({ id, data }) => (
+      <li>
+        <a
+          href={docHref(id)}
+          aria-current={id === current ? 'page' : undefined}
+          class="-ml-px block border-l border-transparent py-1.5 pl-4 text-neutral-400 transition-colors hover:border-neutral-500 hover:text-white aria-[current=page]:border-white aria-[current=page]:font-bold aria-[current=page]:text-white"
+          data-astro-prefetch
+        >
+          {data.title}
+        </a>
+      </li>
+    ))
+  }
+</ul>

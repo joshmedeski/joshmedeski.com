@@ -39,6 +39,11 @@ export const entryLink = (
       : data.description,
   )
 
+export const docLink = (
+  site: URL | undefined,
+  { id, data }: CollectionEntry<'projectDocs'>,
+) => markdownLink(site, `/projects/${id}.md`, data.title, data.description)
+
 export const appearanceLink = (
   site: URL | undefined,
   { data }: CollectionEntry<'appearances'>,

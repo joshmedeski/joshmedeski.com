@@ -17,6 +17,8 @@ const DETAILS: string[] = [...CONTENT_TYPES, 'areas']
 export const markdownPathFor = (pathname: string) => {
   if (pathname.endsWith('.md')) return undefined
   const [section, id, ...rest] = pathname.split('/').filter(Boolean)
+  if (section === 'projects' && id && rest.length === 1)
+    return `/projects/${id}/${rest[0]}.md`
   if (!section || rest.length) return undefined
   if (!id) return LISTINGS.includes(section) ? `/${section}.md` : undefined
   return DETAILS.includes(section) ? `/${section}/${id}.md` : undefined

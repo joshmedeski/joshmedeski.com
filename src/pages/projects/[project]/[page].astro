@@ -1,0 +1,31 @@
+---
+import { getCollection, render } from 'astro:content'
+import type { CollectionEntry } from 'astro:content'
+import ProjectDocLayout from '~/components/project/ProjectDocLayout.astro'
+import { docsForProject, splitDocId } from '~/utils/projectDocs'
+
+export async function getStaticPaths() {
+  const allDocs = await getCollection('projectDocs')
+  const projects = await getCollection('projects')
+  return projects.flatMap((project) => {
+    const docs = docsForProject(project, allDocs)
+    return docs.map((doc) => ({
+      params: splitDocId(doc.id),
+      props: { project, doc, docs },
+    }))
+  })
+}
+
+interface Props {
+  project: CollectionEntry<'projects'>
+  doc: CollectionEntry<'projectDocs'>
+  docs: CollectionEntry<'projectDocs'>[]
+}
+
+const { project, doc, docs } = Astro.props
+const { Content } = await render(doc)
+---
+
+<ProjectDocLayout project={project} doc={doc} docs={docs}>
+  <Content />
+</ProjectDocLayout>
