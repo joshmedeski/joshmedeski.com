@@ -12,6 +12,7 @@ import satteriCallouts from 'satteri-callouts'
 
 import externalLinks from './src/utils/externalLinks'
 import ghRepoDirective from './src/utils/ghRepoDirective'
+import projectDocsLinks from './src/utils/projectDocsLinks'
 import usesLinks from './src/utils/usesLinks'
 
 // https://astro.build/config
@@ -44,7 +45,12 @@ export default defineConfig({
       // parser supports natively once this feature is enabled.
       features: { directive: true },
       mdastPlugins: [ghRepoDirective],
-      hastPlugins: [satteriCallouts(), usesLinks, externalLinks],
+      hastPlugins: [
+        satteriCallouts(),
+        usesLinks,
+        projectDocsLinks,
+        externalLinks,
+      ],
     }),
   },
 
